@@ -1739,9 +1739,11 @@ header .divider {
 /* Floating workspace controls keep the canvas open and the board strip compact. */
 .workspace-header {
   position: fixed;
-  inset: 0 0 auto;
+  inset: 20px 22px auto;
   height: 0;
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1749,14 +1751,14 @@ header .divider {
   pointer-events: none;
   z-index: 20;
 }
+.workspace-header:has(#mobile-more-menu:not([hidden])) {
+  z-index: 23;
+}
 .board-tab-bar {
-  position: absolute;
-  top: 20px;
-  left: 22px;
   display: flex;
   align-items: center;
   gap: 5px;
-  max-width: calc(100vw - 282px);
+  min-width: 0;
   height: 46px;
   padding: 5px;
   background: #fffffff2;
@@ -1868,9 +1870,9 @@ header .divider {
   width: 13px;
 }
 .header-actions {
-  position: absolute;
-  top: 20px;
-  right: 22px;
+  position: relative;
+  flex: 0 0 auto;
+  margin-left: auto;
   height: 46px;
   padding: 5px;
   display: flex;
@@ -1878,7 +1880,7 @@ header .divider {
   gap: 3px;
   background: #fffffff2;
   border: 1px solid #e5e8df;
-  border-radius: 24px;
+  border-radius: 12px;
   box-shadow: 0 4px 20px #29362009;
   pointer-events: auto;
 }
@@ -1898,6 +1900,9 @@ header .divider {
 }
 .header-actions .quiet:hover {
   background: #edf1e4;
+}
+.workspace-header .header-actions :is(#scenes, #templates, #export) {
+  display: none;
 }
 .account-button {
   min-width: 36px;
@@ -2718,6 +2723,7 @@ body.is-panning #canvas {
     overscroll-behavior: none;
   }
   .workspace-header {
+    inset: 0 0 auto;
     height: calc(116px + env(safe-area-inset-top));
     padding: 0;
     background: #fafbf8;
@@ -3069,6 +3075,20 @@ body.is-panning #canvas {
 }
 
 /* Startup account screen: intentionally independent of the editor's layout. */
+#workspace-opening,
+.opening-workspace #start-screen {
+  display: none;
+}
+.opening-workspace #workspace-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: #fafbf8;
+  color: #53604b;
+}
 .start-screen {
   position: fixed;
   inset: 0;
@@ -3989,7 +4009,6 @@ body.is-panning #canvas {
 
 /* Reveal controls only when an object is selected, preserving a full-height canvas. */
 #mobile-selection-actions,
-#mobile-more,
 #mobile-more-menu {
   display: none;
 }
@@ -3997,7 +4016,43 @@ body.is-panning #canvas {
 #mobile-more-menu[hidden] {
   display: none !important;
 }
+.board-more {
+  position: relative;
+}
+#mobile-more[aria-expanded='true'] {
+  background: #edf1e4;
+}
+#mobile-more-menu:not([hidden]) {
+  position: absolute;
+  display: grid;
+  gap: 3px;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 178px;
+  padding: 5px;
+  border: 1px solid #e0e8dc;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px #20351c20;
+}
+#mobile-more-menu button {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  color: #354c39;
+  font-size: 13px;
+  text-align: left;
+}
+#mobile-more-menu button:hover {
+  background: #edf1e4;
+}
+#mobile-more-menu [data-more-action='search-board'] {
+  display: none;
+}
 @media (max-width: 650px), (max-height: 500px) and (pointer: coarse) {
+  #mobile-more-menu [data-more-action='search-board'] {
+    display: block;
+  }
   .workspace-header .header-actions #search-board,
   .workspace-header .header-actions #scenes,
   .workspace-header .header-actions #templates,
@@ -5703,65 +5758,6 @@ body.is-panning #canvas {
   }
   .connector-advanced .ca-buttons button {
     min-height: 43px;
-  }
-}
-
-/* Desktop toolbar can dock to the left or below the whiteboard without hiding tools. */
-#tool-dock-toggle {
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1;
-  color: #5e766b;
-}
-#tool-dock-toggle[aria-pressed='true'] {
-  background: #e7f1e9;
-  color: #286a51;
-}
-@media (min-width: 651px) and (pointer: fine) {
-  #tools {
-    --tool-size: clamp(22px, calc((100dvh - 245px) / 13), 42px);
-  }
-  #tools[data-dock='bottom'] {
-    --tool-size: clamp(28px, calc((100vw - 135px) / 13), 42px);
-    position: fixed;
-    left: 50%;
-    right: auto;
-    top: auto;
-    bottom: 16px;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    width: max-content;
-    max-width: calc(100vw - 20px);
-    max-height: none;
-    padding: 7px;
-    gap: 4px;
-    border-radius: 16px;
-  }
-  #tools[data-dock='bottom'] > .tool-sep {
-    width: 1px;
-    height: 26px;
-    flex: 0 0 1px;
-    margin: 2px 3px;
-  }
-  #tools[data-dock='bottom'] #shape-menu {
-    left: -106px;
-    top: auto;
-    bottom: calc(100% + 12px);
-    max-height: min(60dvh, 520px);
-  }
-  #tools[data-dock='bottom'] > button::after,
-  #tools[data-dock='bottom'] #shape-toggle::after {
-    left: 50%;
-    top: auto;
-    bottom: calc(100% + 9px);
-    transform: translateX(-50%);
-  }
-}
-@media (max-width: 650px), (max-height: 500px) and (pointer: coarse) {
-  #tool-dock-toggle {
-    display: none !important;
   }
 }
 

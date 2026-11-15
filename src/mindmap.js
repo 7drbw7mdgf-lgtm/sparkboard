@@ -30,7 +30,7 @@ const modes = [
   ['outline', 'Outline'],
 ];
 const style = `
-#mindmap-toolbar{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:6px;max-width:min(720px,calc(100vw - 520px));height:46px;padding:5px;background:#fffffff2;border:1px solid #e5e8df;box-shadow:0 4px 20px #29362009;border-radius:12px;color:#303931;font-size:12px;pointer-events:auto}
+#mindmap-toolbar{position:fixed;top:74px;left:88px;z-index:21;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 110px);height:46px;padding:5px;background:#fffffff2;border:1px solid #e5e8df;box-shadow:0 4px 20px #29362009;border-radius:12px;color:#303931;font-size:12px;pointer-events:auto}
 #mindmap-toolbar .mmw-modes,#mindmap-toolbar .mmw-actions{display:flex;align-items:center;gap:3px;min-width:0}
 #mindmap-toolbar .mmw-modes{background:#f1f3ef;border-radius:9px;padding:3px;flex:0 0 auto}
 #mindmap-toolbar .mmw-actions{overflow-x:auto;scrollbar-width:none}
@@ -70,9 +70,11 @@ body.workspace-empty #mindmap-toolbar,body.workspace-empty #mindmap-panel{displa
 #objects .mm-fold.is-collapsed{background:#326956;border-color:#326956;color:#fff}
 @media(hover:none){#objects .mm-fold.is-collapsed{opacity:1}#objects .object.selected>.mm-daughter,#objects .object.selected>.mm-sibling,#objects .object.selected>.mm-fold{opacity:1;min-width:34px;height:34px}}
 @media(max-width:1180px){
- #mindmap-toolbar{top:74px;left:18px;right:18px;transform:none;max-width:none;width:auto;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin}
  .board-badge{top:132px}
  #mindmap-panel{right:12px;top:132px;bottom:110px}
+}
+@media(max-height:460px){
+ #mindmap-toolbar{left:100px;max-width:calc(100vw - 122px)}
 }
 @media(max-width:650px){
  #mindmap-toolbar{top:74px;left:8px;right:8px;height:auto;padding:5px;gap:6px}

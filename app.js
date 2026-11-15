@@ -40,7 +40,10 @@ setupConnectorEdit();
 setupTaskWorkspace();
 
 init()
-  .then(() => setupAuth(startup))
+  .then(() => {
+    startup.boardReady();
+    return setupAuth(startup);
+  })
   .catch((error) => {
     startup.dismiss();
     document.querySelector('#saved').textContent = 'Storage could not be opened';

@@ -10,7 +10,6 @@ interface Props {
   onAddNote?: () => void;
   onTogglePeopleHub?: () => void;
   onToggleAIAssistant?: () => void;
-  onOpenShortcutHelp: () => void;
 }
 
 const navItems = [
@@ -20,72 +19,61 @@ const navItems = [
   { id: View.CALENDAR, label: 'Calendar', symbol: 'calendar' },
 ];
 
-export default function HostedSidebar({
-  currentView,
-  onViewChange,
-  onSettings,
-  onAddTask,
-  onOpenShortcutHelp,
-}: Props) {
+export default function HostedSidebar({ currentView, onViewChange, onSettings, onAddTask }: Props) {
   return (
     <nav
-      className="benchline-sidebar h-full w-[172px] shrink-0 border-r border-[#e5e8ee] bg-white px-3 py-5 dark:border-gray-800 dark:bg-gray-900 flex flex-col justify-between"
+      className="benchline-sidebar flex h-full shrink-0 flex-col gap-2 border-r border-[#e5e8ee] bg-white dark:border-gray-800 dark:bg-gray-900"
       aria-label="Benchline navigation"
     >
-      <div>
-        <p className="mb-4 px-3 text-[11px] font-semibold uppercase tracking-[.13em] text-[#8a94a4] dark:text-gray-500">
-          Workspace
-        </p>
-        <div className="space-y-1">
-          {navItems.map((item) => (
+      <div className="space-y-1">
+        {navItems.map((item) => {
+          const active =
+            currentView === item.id || (item.id === View.TASKS && currentView === View.KANBAN);
+          return (
             <button
               key={item.id}
               type="button"
               onClick={() => onViewChange(item.id)}
-              aria-current={
-                currentView === item.id || (item.id === View.TASKS && currentView === View.KANBAN)
-                  ? 'page'
-                  : undefined
-              }
+              aria-label={item.label}
+              aria-current={active ? 'page' : undefined}
               className={
-                'flex min-h-[42px] w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors ' +
-                (currentView === item.id || (item.id === View.TASKS && currentView === View.KANBAN)
-                  ? 'bg-[#edf1ff] font-semibold text-[#3352df] dark:bg-blue-950/40 dark:text-blue-300'
-                  : 'font-medium text-[#5c6570] hover:bg-[#f5f6f8] hover:text-[#252b37] dark:text-gray-300 dark:hover:bg-gray-800')
+                'rounded-lg transition-colors ' +
+                (active
+                  ? 'bg-[#edf1ff] text-[#3352df] dark:bg-blue-950/40 dark:text-blue-300'
+                  : 'text-[#5c6570] hover:bg-[#f5f6f8] hover:text-[#252b37] dark:text-gray-300 dark:hover:bg-gray-800')
               }
             >
-              <span className="benchline-nav-icon" aria-hidden="true">
-                <HostedIcon name={item.symbol as BenchlineIconName} />
+              <HostedIcon name={item.symbol as BenchlineIconName} />
+              <span className="benchline-sidebar-label" aria-hidden="true">
+                {item.label}
               </span>
-              <span>{item.label}</span>
             </button>
-          ))}
-        </div>
+          );
+        })}
       </div>
-      <div className="space-y-2">
+      <div className="mt-auto space-y-1 border-t border-[#edf0f3] pt-2 dark:border-gray-800">
         <button
           type="button"
           onClick={onAddTask}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#4262ff] px-3 text-sm font-semibold text-white hover:bg-[#304bdc]"
+          aria-label="New task"
+          className="rounded-lg bg-[#4262ff] text-white hover:bg-[#304bdc]"
         >
-          <HostedIcon name="plus" /> New task
+          <HostedIcon name="plus" />
+          <span className="benchline-sidebar-label" aria-hidden="true">
+            New task
+          </span>
         </button>
-        <div className="border-t border-[#edf0f3] pt-2 dark:border-gray-800">
-          <button
-            type="button"
-            onClick={onSettings}
-            className="block min-h-10 w-full rounded-lg px-3 text-left text-sm text-[#657082] hover:bg-[#f5f6f8] dark:text-gray-400 dark:hover:bg-gray-800"
-          >
+        <button
+          type="button"
+          onClick={onSettings}
+          aria-label="Settings"
+          className="rounded-lg text-[#657082] hover:bg-[#f5f6f8] dark:text-gray-400 dark:hover:bg-gray-800"
+        >
+          <HostedIcon name="settings" />
+          <span className="benchline-sidebar-label" aria-hidden="true">
             Settings
-          </button>
-          <button
-            type="button"
-            onClick={onOpenShortcutHelp}
-            className="block min-h-10 w-full rounded-lg px-3 text-left text-sm text-[#657082] hover:bg-[#f5f6f8] dark:text-gray-400 dark:hover:bg-gray-800"
-          >
-            Keyboard shortcuts
-          </button>
-        </div>
+          </span>
+        </button>
       </div>
     </nav>
   );

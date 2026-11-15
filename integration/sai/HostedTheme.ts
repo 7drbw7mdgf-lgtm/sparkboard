@@ -185,22 +185,28 @@ html:not(.dark) #root .benchline-gantt-toolbar{
   vertical-align:middle;
   stroke-width:1.8;
 }
-#root .benchline-sidebar .benchline-nav-icon{
-  display:inline-flex;
-  flex:0 0 20px;
-  width:20px;height:20px;
-  align-items:center;justify-content:center;
+#root .benchline-sidebar{
+  width:72px;
+  padding:12px 10px;
 }
-#root .benchline-sidebar button,
-#root .benchline-sidebar summary{
-  display:flex;
-  align-items:center;
-  column-gap:10px;
-  min-height:42px;
+#root .benchline-sidebar button{
+  display:grid;
+  grid-template-rows:42px;
+  place-items:center;
+  width:100%;
+}
+#root .benchline-sidebar-label{
+  display:none;
+  padding:0 2px 8px;
+  font-size:10px;
+  font-weight:650;
   line-height:1.2;
+  white-space:nowrap;
 }
-#root .benchline-sidebar button>span:last-child{min-width:0}
-#root .benchline-sidebar .group>summary .benchline-icon{margin-left:auto}
+#root .benchline-sidebar button:focus-visible .benchline-sidebar-label{display:block}
+@media(hover:hover){
+  #root .benchline-sidebar button:hover .benchline-sidebar-label{display:block}
+}
 #root .benchline-app-header .benchline-top-actions,
 #root .benchline-app-header .benchline-top-actions button,
 #root .benchline-app-header>div>button[aria-label="Search project"],
@@ -214,7 +220,6 @@ html:not(.dark) #root .benchline-gantt-toolbar{
   height:36px;min-height:36px;min-width:36px;
   gap:6px;line-height:1.2;
 }
-#root .benchline-app-header .benchline-top-actions button.benchline-top-new{padding-inline:10px}
 #root .benchline-app-header>div>button[aria-label="Search project"]{
   width:36px;height:36px;min-width:36px;padding:0;
 }

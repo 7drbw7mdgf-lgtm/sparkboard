@@ -18,7 +18,6 @@ test('Benchline phone shell is a labelled view bar, not a bottom dock', () => {
   assert.match(shell, /currentView === View.KANBAN \? View.TASKS : currentView/);
   assert.doesNotMatch(shell, /benchline-mobile-dock/);
   assert.match(shell, /#4262ff/);
-  assert.match(shell, /\/\?workspace=1/);
   assert.match(shell, /#feedback-trigger-btn\{display:none/);
   assert.match(build, /import HostedMobileShell from '\.\/HostedMobileShell'/);
   assert.match(build, /id="benchline-sparkboard" href="\/\?workspace=1"/);

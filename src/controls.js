@@ -65,6 +65,7 @@ export function setupControls() {
     const original = event.target.closest('[data-more-action]')?.dataset.moreAction;
     if (!original) return;
     closeMore();
+    mobileMore.focus();
     $('#' + original).click();
   };
   document.addEventListener('pointerdown', (event) => {
@@ -420,6 +421,12 @@ export function setupControls() {
   });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (!mobileMoreMenu.hidden && mobileMore.getClientRects().length) {
+        closeMore();
+        mobileMore.focus();
+        e.preventDefault();
+        return;
+      }
       if (!$('#shape-menu').hidden) {
         closeShapes();
         $('#shape-toggle').focus();

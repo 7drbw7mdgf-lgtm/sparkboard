@@ -22,6 +22,7 @@ function createServer(root = __dirname, options = {}) {
     '.gif': 'image/gif',
     '.svg': 'image/svg+xml',
     '.woff2': 'font/woff2',
+    '.webmanifest': 'application/manifest+json',
   };
   const json = (res, status, value) => {
     res.writeHead(status, {
@@ -135,7 +136,18 @@ function createServer(root = __dirname, options = {}) {
       return;
     }
     let file;
-    if (name === '_system/update-client.js') file = path.join(root, 'update-client.js');
+    if (name === 'sai' || name.startsWith('sai/')) {
+      const asset = name.slice(4) || 'index.html';
+      if (
+        !/^(?:index\.html|icon\.svg|manifest\.webmanifest|assets\/(?:[\w-]+\/)*[\w.-]+\.(?:js|css|svg|png|woff2?))$/.test(
+          asset,
+        )
+      ) {
+        res.writeHead(404).end('Not found');
+        return;
+      }
+      file = path.join(root, 'build', 'sai-dist', asset);
+    } else if (name === '_system/update-client.js') file = path.join(root, 'update-client.js');
     else if (name === '_system/update-client.css') file = path.join(root, 'update-client.css');
     else {
       if (!safeFile(name)) {

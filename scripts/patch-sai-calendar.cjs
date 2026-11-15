@@ -203,10 +203,41 @@ function patchHostedCalendar(root) {
     'className="benchline-calendar-day-heading py-3 text-center border-r border-gray-100 dark:border-gray-800 last:border-r-0"');
   s = swap(s,
     'className="flex-1 overflow-y-auto relative flex"',
-    'className="benchline-calendar-hours flex-1 overflow-y-auto relative flex"');
+    'className="benchline-calendar-hours flex-1 min-h-0 overflow-y-auto relative flex"');
+
+  // Keep the scrollable day columns, hour labels and hit area at the same scale.
+  s = swap(s, 'const HOUR_HEIGHT_PX = 56;\n', '');
+  s = swap(s,
+    '    const hours = Array.from({ length: 24 }, (_, i) => i);',
+    '    const hours = Array.from({ length: 24 }, (_, i) => i);\n    const dayHeight = `${hours.length * HOUR_HEIGHT_REM}rem`;');
+  s = swap(s,
+    'className="w-14 flex-shrink-0 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 pt-2"',
+    'className="w-14 flex-shrink-0 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 pt-2" style={{ height: dayHeight }}');
+  s = swap(s,
+    'className="flex-1 relative min-w-0 select-none"',
+    'className="flex-1 relative min-w-0 select-none"\n                    style={{ height: dayHeight }}');
+  s = swap(s,
+    'const y = clamp(event.clientY - rect.top, 0, HOUR_HEIGHT_PX * 24);',
+    'const y = clamp(event.clientY - rect.top, 0, rect.height);');
+  s = swap(s,
+    'const rawHour = y / HOUR_HEIGHT_PX;',
+    'const rawHour = (y / rect.height) * hours.length;');
+
+  // Demo projects and older saved projects may have no design layout yet.
+  s = swap(s,
+    '                    ...prev.designLayout,\n                    tasks: {\n                        ...prev.designLayout.tasks,',
+    '                    ...prev.designLayout,\n                    groups: prev.designLayout?.groups ?? {},\n                    tasks: {\n                        ...prev.designLayout?.tasks,');
+
+  // Multiple events on one day share a single vertical time axis.
+  s = swap(s,
+    '                    {/* Events */}\n                    <div className="absolute inset-0 grid"',
+    '                    {/* Events */}\n                    <div className="absolute inset-0 grid pointer-events-none"');
+  s = swap(s,
+    'style={{ gridColumnStart: event.dayIndex + 1 }}',
+    'style={{ gridColumnStart: event.dayIndex + 1, gridRowStart: 1 }}');
   s = swap(s,
     'className="absolute inset-x-0 rounded-md p-2 text-xs shadow-sm border-l-4 cursor-pointer hover:opacity-90 transition-opacity overflow-hidden"',
-    'className="benchline-calendar-timed-event absolute inset-x-0 rounded-md p-2 text-xs shadow-sm border-l-4 cursor-pointer hover:opacity-90 transition-opacity overflow-hidden"');
+    'className="benchline-calendar-timed-event pointer-events-auto absolute inset-x-0 rounded-md p-2 text-xs shadow-sm border-l-4 cursor-pointer hover:opacity-90 transition-opacity overflow-hidden"');
   s = swap(s,
     '        <div className="flex flex-col h-full bg-white dark:bg-gray-900">\n            {/* Days Header */}',
     '        <div className="benchline-calendar-month-view flex flex-col h-full bg-white dark:bg-gray-900">\n            {/* Days Header */}');

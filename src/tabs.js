@@ -89,7 +89,8 @@ export function renderBoardTabs({ reveal = false, openActive = false } = {}) {
   const nav = $('#board-tabs');
   const firstRender = order === undefined;
   order ??= restore();
-  const restoreEmpty = firstRender && order.length === 0;
+  const requested = firstRender && new URLSearchParams(location.search).get('board');
+  const restoreEmpty = firstRender && order.length === 0 && requested !== state.board?.id;
   if (restoreEmpty) {
     document.body.classList.add('workspace-empty');
     $('#empty-workspace').hidden = false;

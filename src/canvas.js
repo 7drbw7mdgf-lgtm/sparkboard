@@ -179,6 +179,8 @@ function localShapePoint(n, p) {
 
 /** A click, or a short slip off a shape, must not count as dragging a node away. */
 const CONNECTOR_DRAG_AWAY = 96;
+const BEND_DRAG_THRESHOLD = 8;
+const BEND_DOUBLE_PRESS_MS = 450;
 
 /** The connector stroke leaves the shape. A click there only clears the selection. */
 function connectorStrokeBesideShape(edge, p, target) {
@@ -656,6 +658,7 @@ export function endPointer(e) {
 
 export function setupCanvas() {
   let lastTouchAt = 0;
+  let lastBendPress = null;
   $('#canvas').addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch') {
       lastTouchAt = Date.now();
@@ -737,7 +740,7 @@ export function setupCanvas() {
         commit(() => edge.waypoints.splice(index, 1));
         return;
       }
-      state.drag = { type: 'connector-waypoint', id: edge.id, index, changed: false };
+      state.drag = { type: 'connector-waypoint', id: edge.id, index, origin: p, changed: false };
       capture(e);
       return;
     }
@@ -1127,7 +1130,12 @@ export function setupCanvas() {
         (item) => item.id === state.drag.id && item.type === 'connector',
       );
       if (!edge?.waypoints?.[state.drag.index]) return;
-      if (!state.drag.changed) snapshot();
+      if (!state.drag.changed) {
+        const { origin } = state.drag;
+        const travel = Math.hypot(p.x - origin.x, p.y - origin.y) * state.view.z;
+        if (travel < BEND_DRAG_THRESHOLD) return;
+        snapshot();
+      }
       state.drag.changed = true;
       edge.waypoints[state.drag.index] = { x: Math.round(p.x), y: Math.round(p.y) };
       renderLines();
@@ -1439,15 +1447,38 @@ export function setupCanvas() {
 
   $('#canvas').addEventListener('pointerup', (e) => {
     const drag = state.drag;
+    if (drag?.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
     endPointer(e);
+    const previous = lastBendPress;
+    lastBendPress = null;
+    if (drag?.type === 'connector-waypoint' && !drag.changed) {
+      const edge = state.board?.objects.find((item) => item.id === drag.id);
+      const bend = edge?.waypoints?.[drag.index];
+      const release = point(e);
+      const travel =
+        Math.hypot(release.x - drag.origin.x, release.y - drag.origin.y) * state.view.z;
+      if (bend && !edge.locked && travel < BEND_DRAG_THRESHOLD) {
+        lastBendPress = { bend, pointerType: e.pointerType, at: e.timeStamp };
+        if (
+          previous?.bend === bend &&
+          previous.pointerType === e.pointerType &&
+          e.timeStamp - previous.at < BEND_DOUBLE_PRESS_MS
+        )
+          commit(() => edge.waypoints.splice(drag.index, 1));
+      }
+    }
     noteShapeTap(drag, e);
   });
   $('#canvas').addEventListener('pointercancel', (e) => {
+    lastBendPress = null;
     lastShapeTap = null;
     endPointer(e);
   });
   $('#canvas').addEventListener('lostpointercapture', (e) => {
-    if (state.drag) lastShapeTap = null;
+    if (state.drag) {
+      lastBendPress = null;
+      lastShapeTap = null;
+    }
     endPointer(e);
   });
   $('#canvas').addEventListener('dblclick', (e) => {
@@ -1460,7 +1491,8 @@ export function setupCanvas() {
       })
     )
       return;
-    if (state.space || state.tool !== 'select' || e.target.closest('[data-open]')) return;
+    if (state.space || state.tool !== 'select' || lastBendPress) return;
+    if (e.target.closest('[data-open],[data-connector-waypoint]')) return;
     let id = e.target.closest('[data-id]')?.dataset.id;
     if (id) startEdit(id);
     else if (state.tool === 'select' && Date.now() - textGestureAt > 500) addAt('sticky', point(e));

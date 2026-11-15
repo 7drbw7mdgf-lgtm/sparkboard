@@ -236,12 +236,19 @@ function localDate(date: Date): string {
   ].join('-');
 }
 
+export function sparkboardWorkspaceHref(boardId?: string | null, nodeId?: string | null): string {
+  const params = new URLSearchParams({ workspace: '1' });
+  if (boardId) {
+    params.set('board', boardId);
+    if (nodeId) params.set('node', nodeId);
+  }
+  return '/?' + params;
+}
+
 export function sourceBoardHref(task: ProjectData['tasks'][number]): string | null {
   const boardId =
     task.sparkboardOrigin?.boardId ||
     task.notes?.match(/\nSparkboard source board: ([^\n]+)$/)?.[1];
   if (!task.id.startsWith('sparkboard:') || !boardId) return null;
-  const params = new URLSearchParams({ workspace: '1', board: boardId });
-  if (task.sparkboardOrigin?.nodeId) params.set('node', task.sparkboardOrigin.nodeId);
-  return '/?' + params;
+  return sparkboardWorkspaceHref(boardId, task.sparkboardOrigin?.nodeId);
 }

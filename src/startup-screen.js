@@ -23,14 +23,10 @@ export function shouldShowStartup(signedIn, guestChoice) {
   return !signedIn && !guestChoice;
 }
 
-/** Benchline returns here to reopen the board, not the marketing page. */
-export function workspaceReturnRequested(search = '') {
-  const query = String(search).startsWith('?') ? String(search).slice(1) : String(search);
-  return new URLSearchParams(query).get('workspace') === '1';
-}
-
 export function setupStartupScreen() {
   const screen = $('#start-screen');
+  const workspaceOpening = $('#workspace-opening');
+  const workspaceEntry = document.documentElement.classList.contains('opening-workspace');
   const form = $('#start-email-form');
   const email = $('#start-email');
   const submit = $('#start-email-submit');
@@ -45,7 +41,8 @@ export function setupStartupScreen() {
 
   const setBackgroundInert = (blocked) => {
     for (const element of document.body.children) {
-      if (element !== screen && element.tagName !== 'SCRIPT') element.inert = blocked;
+      if (element !== screen && element !== workspaceOpening && element.tagName !== 'SCRIPT')
+        element.inert = blocked;
     }
   };
 
@@ -64,6 +61,7 @@ export function setupStartupScreen() {
   function dismiss({ remember = false } = {}) {
     if (remember) rememberGuest();
     screen.hidden = true;
+    document.documentElement.classList.remove('opening-workspace');
     screen.setAttribute('aria-busy', 'false');
     setBackgroundInert(false);
   }
@@ -158,6 +156,14 @@ export function setupStartupScreen() {
   return {
     dismiss,
     open,
+    boardReady() {
+      if (!workspaceEntry) return;
+      dismiss({ remember: true });
+      const url = new URL(location.href);
+      if (!url.searchParams.has('workspace')) return;
+      url.searchParams.delete('workspace');
+      history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    },
     signedIn: () => dismiss(),
     ready({
       user = null,
@@ -188,12 +194,7 @@ export function setupStartupScreen() {
       guest.disabled = false;
       screen.setAttribute('aria-busy', 'false');
       message(error);
-      if (workspaceReturnRequested(location.search)) {
-        dismiss({ remember: true });
-        const url = new URL(location.href);
-        url.searchParams.delete('workspace');
-        history.replaceState(null, '', url.pathname + url.search + url.hash);
-      } else if (!shouldShowStartup(Boolean(user), rememberedGuest())) dismiss();
+      if (workspaceEntry || !shouldShowStartup(Boolean(user), rememberedGuest())) dismiss();
       else open();
     },
   };

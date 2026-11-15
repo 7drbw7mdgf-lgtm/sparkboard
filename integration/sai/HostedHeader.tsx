@@ -178,16 +178,6 @@ export default function HostedHeader({
           >
             <HostedIcon name="redo" />
           </button>
-          {onAddTask && (
-            <button
-              type="button"
-              className="benchline-top-new"
-              onClick={onAddTask}
-              title="New task (N)"
-            >
-              <HostedIcon name="plus" /> Task
-            </button>
-          )}
         </div>
         <button
           type="button"

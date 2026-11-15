@@ -147,7 +147,7 @@ function buildSai(root = path.resolve(__dirname, '..')) {
   replaceRequired(
     app,
     '<SideNavbar currentView={currentView} onViewChange={setCurrentView} onSettings={() => setIsSettingsModalOpen(true)} onAddTask={() => setIsAddTaskPanelOpen(true)} onOpenShortcutHelp={() => setIsShortcutHelpOpen(true)} />',
-    '<SideNavbar currentView={currentView} onViewChange={setCurrentView} onSettings={() => setIsSettingsModalOpen(true)} onAddTask={() => setIsAddTaskPanelOpen(true)} onOpenShortcutHelp={() => setIsShortcutHelpOpen(true)} />\n            <HostedMobileShell currentView={currentView} onViewChange={setCurrentView} onAddTask={() => setIsAddTaskPanelOpen(true)} onSettings={() => setIsSettingsModalOpen(true)} onHelp={() => setIsShortcutHelpOpen(true)} />',
+    '<SideNavbar currentView={currentView} onViewChange={setCurrentView} onSettings={() => setIsSettingsModalOpen(true)} onAddTask={() => setIsAddTaskPanelOpen(true)} />\n            <HostedMobileShell currentView={currentView} onViewChange={setCurrentView} onAddTask={() => setIsAddTaskPanelOpen(true)} onSettings={() => setIsSettingsModalOpen(true)} onHelp={() => setIsShortcutHelpOpen(true)} />',
   );
   replaceRequired(
     path.join(source, 'components/SideNavbar.tsx'),

@@ -1,7 +1,7 @@
 /**
  * Same-origin task handoff to the hosted Sai/Benchline planner.
- * This is intentionally not account/cloud synchronisation: both apps must be opened at
- * sparkboard.co.uk in the same browser profile. Tasks stay queued until persisted by Sai.
+ * Both apps share browser storage on the same origin. Tasks stay queued until Benchline
+ * saves them to its project.
  */
 export const TASK_BRIDGE_KEY = 'sparkboard.sai.task-creation.v1';
 export const TASK_BRIDGE_CHANNEL = 'sparkboard.sai.tasks';
@@ -76,8 +76,16 @@ export function publishTask(task, storage) {
 // Benchline is the editor for linked task fields; board layout and custom labels stay local.
 export const TASK_BRIDGE_STATE_KEY = 'sparkboard.sai.task-state.v1';
 
-export function plannerTaskHref(id) {
-  return '/sai/?task=' + encodeURIComponent('sparkboard:' + id);
+export function plannerWorkspaceHref(boardId) {
+  return boardId ? '/sai/?' + new URLSearchParams({ board: boardId }) : '/sai/';
+}
+
+export function plannerTaskHref(id, boardId, nodeId) {
+  const href = '/sai/?task=' + encodeURIComponent('sparkboard:' + id);
+  if (!boardId) return href;
+  const origin = new URLSearchParams({ board: boardId });
+  if (nodeId) origin.set('node', nodeId);
+  return href + '&' + origin;
 }
 
 export function readPlannerTasks(storage) {

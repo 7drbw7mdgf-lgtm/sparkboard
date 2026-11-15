@@ -323,20 +323,28 @@ export async function init() {
     state.ready = false;
   };
   state.boards = await repository.listBoards();
+  const source = new URLSearchParams(location.search);
+  const requestedBoard = source.get('board');
   if (state.boards.length) {
-    const requested = new URLSearchParams(location.search).get('board');
-    const active = state.boards.some((board) => board.id === requested)
-      ? requested
+    const active = state.boards.some((board) => board.id === requestedBoard)
+      ? requestedBoard
       : await repository.getActiveBoard();
     await openBoard(
       state.boards.some((board) => board.id === active) ? active : state.boards[0].id,
     );
   } else await createBoard('brainstorm');
-  const requestedNode = new URLSearchParams(location.search).get('node');
-  if (requestedNode && state.board?.objects.some((item) => item.id === requestedNode)) {
-    state.selected = new Set([requestedNode]);
-    render();
-    focusBounds(state.board.objects.find((item) => item.id === requestedNode));
+  if (requestedBoard && state.board?.id !== requestedBoard) {
+    toast('The linked board is unavailable on this device.');
+  } else {
+    const requestedNode = source.get('node');
+    if (requestedNode) {
+      const item = state.board?.objects.find((object) => object.id === requestedNode);
+      if (item) {
+        state.selected = new Set([item.id]);
+        render();
+        focusBounds(item);
+      } else toast('The linked task is unavailable on this board.');
+    }
   }
   state.ready = true;
   setTool(initialToolForLayout(isCompactEditor()));

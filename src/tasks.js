@@ -2,7 +2,8 @@ import { $, uid, node } from './core.js';
 import { state } from './state.js';
 import { commit } from './history.js';
 import { render } from './rendering.js';
-import { save } from './boards.js';
+import { flushSaves, save } from './boards.js';
+import { finishEdit } from './editor.js';
 import { modal } from './dialogs.js';
 import { toast } from './notifications.js';
 import { centerPoint } from './viewport.js';
@@ -15,6 +16,7 @@ import {
   TASK_BRIDGE_STATE_KEY,
   syncLinkedTasks,
   plannerTaskHref,
+  plannerWorkspaceHref,
 } from './task-bridge.js';
 
 const taskCSS = `
@@ -28,6 +30,10 @@ const taskCSS = `
 #spark-task-form .spark-task-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #spark-task-form button{background:#4262ff;border-radius:8px;color:white;padding:12px;font-weight:700}
 #spark-task-form button:hover{background:#2f4fe0}
+#spark-task-form .spark-task-actions{display:flex;flex-wrap:wrap;gap:8px}
+#spark-task-form .spark-task-actions button{flex:1 0 auto}
+#spark-task-form .spark-task-actions .secondary{background:#edf1ff;color:#304bdc}
+#spark-task-form .spark-task-actions .secondary:hover{background:#e0e7ff}
 #spark-task-form p{font-size:12px;line-height:1.45;color:#5c6570;margin:0}
 @media(max-width:650px){#spark-task-form .spark-task-pair{grid-template-columns:1fr}#objects .spark-task-tag{font-size:10px}}
 `;
@@ -42,7 +48,7 @@ function decorateTasks() {
       element.querySelector('.spark-task-tag')?.remove();
       if (!item?.sparkTask) return;
       const tag = document.createElement('a');
-      tag.href = plannerTaskHref(item.sparkTask.id);
+      tag.href = plannerTaskHref(item.sparkTask.id, state.board.id, item.id);
       tag.addEventListener('pointerdown', (event) => event.stopPropagation());
       tag.addEventListener('click', (event) => event.stopPropagation());
       const handoff = taskHandoffStatus(item.sparkTask.id);
@@ -69,6 +75,21 @@ function decorateTasks() {
     });
 }
 
+let openingPlanner = false;
+async function openPlanner(href) {
+  if (openingPlanner) return;
+  openingPlanner = true;
+  try {
+    finishEdit();
+    await flushSaves();
+    location.assign(href);
+  } catch {
+    toast('Could not save your board. Try opening Benchline again after saving.');
+  } finally {
+    openingPlanner = false;
+  }
+}
+
 function createTask() {
   if (!state.board) return;
   modal(
@@ -81,8 +102,11 @@ function createTask() {
         <label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Urgent</option><option>Low</option></select></label>
       </div>
       <label>Details (optional)<textarea name="notes" maxlength="4000" placeholder="What needs doing?"></textarea></label>
-      <p>Create a linked task, then open it in Benchline to edit dates and progress. Saved updates appear on this board in this browser profile.</p>
-      <button type="submit">Create task</button>
+      <p>Changes saved in Benchline appear on this board in the same browser.</p>
+      <div class="spark-task-actions">
+        <button type="submit" class="secondary">Create task</button>
+        <button type="submit" value="open">Create and open in Benchline</button>
+      </div>
     </form>`,
     'TASK',
   );
@@ -171,6 +195,10 @@ function createTask() {
       save();
     }
     $('#dialog')?.close();
+    if (success && event.submitter?.value === 'open') {
+      void openPlanner(plannerTaskHref(taskId, task.boardId, nodeId));
+      return;
+    }
     toast(
       success
         ? 'Task queued for Benchline. Open Benchline to complete the transfer.'
@@ -202,6 +230,29 @@ export function setupTaskWorkspace() {
   document.head.append(styles);
   document.addEventListener('sparkboard:new-task', createTask);
   document.addEventListener('sparkboard:render', decorateTasks);
+  document.addEventListener('sparkboard:render', () => {
+    const href = plannerWorkspaceHref(state.board?.id);
+    document.querySelectorAll('a[data-benchline-link]').forEach((link) => (link.href = href));
+  });
+  document.addEventListener(
+    'click',
+    (event) => {
+      const link = event.target?.closest?.('a[data-benchline-link], a.spark-task-tag');
+      if (
+        !link ||
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      event.preventDefault();
+      void openPlanner(link.href);
+    },
+    true,
+  );
   const refreshLinkedTasks = () => {
     if (state.editing) return;
     if (syncLinkedTasks(state.board)) {

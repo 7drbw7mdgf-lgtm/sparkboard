@@ -275,7 +275,7 @@ export function renderLines() {
                   p.y +
                   '" r="' +
                   Math.max(7, 9 / state.view.z) +
-                  '"><title>Drag to move bend · Alt-click to remove</title></circle>',
+                  '"><title>Drag to move bend · Double-click, double-tap or Alt-click to remove</title></circle>',
               )
               .join('')
           : '';

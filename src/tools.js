@@ -122,34 +122,12 @@ export function setupTools() {
     'beforeend',
     '<div class="tool-sep" aria-hidden="true"></div><button type="button" id="swimlane-tool" data-label="Swimlane" aria-label="Add a swimlane" title="Add a swimlane">' +
       svgIcon('swimlane') +
-      '</button><div class="tool-sep" aria-hidden="true"></div><button type="button" id="tool-dock-toggle" data-label="Move toolbar to bottom" aria-label="Move toolbar to bottom" title="Move toolbar to bottom">⇆</button>',
+      '</button>',
   );
-  const dockButton = $('#tool-dock-toggle');
   $('#swimlane-tool').onclick = () => document.dispatchEvent(new Event('sparkboard:add-swimlane'));
-  const setDock = (dock) => {
-    const bottom = dock === 'bottom';
-    toolbar.dataset.dock = bottom ? 'bottom' : 'left';
-    const label = bottom ? 'Move toolbar to left' : 'Move toolbar to bottom';
-    dockButton.setAttribute('aria-label', label);
-    dockButton.dataset.label = label;
-    dockButton.title = label;
-    dockButton.setAttribute('aria-pressed', String(bottom));
-    try {
-      window.localStorage.setItem('sparkboard:toolbar-dock', toolbar.dataset.dock);
-    } catch {}
-  };
-  let previousDock = 'left';
-  try {
-    previousDock = window.localStorage.getItem('sparkboard:toolbar-dock') || 'left';
-  } catch {}
-  setDock(previousDock);
   $('#tools').onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.id === 'tool-dock-toggle') {
-      setDock(toolbar.dataset.dock === 'bottom' ? 'left' : 'bottom');
-      return;
-    }
     if (b.id === 'shape-toggle') {
       if (matchMedia('(max-width: 650px), (max-height: 500px) and (pointer: coarse)').matches) {
         showMobileShapePicker();

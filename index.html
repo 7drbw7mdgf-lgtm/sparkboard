@@ -5,9 +5,16 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#fafbf8" />
     <title>Sparkboard — Space for your next big idea</title>
+    <script>
+      // Identify a board link before the landing page can paint.
+      const sparkboardEntry = new URLSearchParams(location.search);
+      if (sparkboardEntry.get('workspace') === '1' || sparkboardEntry.get('board'))
+        document.documentElement.classList.add('opening-workspace');
+    </script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <p id="workspace-opening" role="status">Opening board…</p>
     <section
       id="start-screen"
       class="start-screen"
@@ -596,24 +603,40 @@
         <button class="quiet" id="export" title="Export board" aria-label="Export board">
           <span>Export</span>
         </button>
+        <div class="board-more">
+          <button
+            class="quiet"
+            id="mobile-more"
+            type="button"
+            aria-label="More board actions"
+            aria-expanded="false"
+            aria-controls="mobile-more-menu"
+            title="More actions"
+          >
+            More
+          </button>
+          <nav id="mobile-more-menu" aria-label="More board actions" hidden>
+            <button type="button" data-more-action="search-board">Find</button>
+            <button type="button" data-more-action="scenes">Saved scenes</button>
+            <button type="button" data-more-action="templates">Templates</button>
+            <button type="button" data-more-action="export">Export board</button>
+            <a
+              href="/sai/"
+              data-benchline-link
+              class="sai-mobile-link"
+              aria-label="Open Benchline project planner"
+              >Benchline ↗</a
+            >
+          </nav>
+        </div>
         <a
           class="sai-workspace-link"
           href="/sai/"
+          data-benchline-link
           title="Open Benchline project planner"
           aria-label="Open Benchline project planner"
           >Benchline ↗</a
         >
-        <button
-          class="quiet"
-          id="mobile-more"
-          type="button"
-          aria-label="More board actions"
-          aria-expanded="false"
-          aria-controls="mobile-more-menu"
-          title="More actions"
-        >
-          More
-        </button>
         <span id="cloud-indicator" class="cloud-indicator" role="status" hidden></span>
         <button id="account" class="account-button" aria-label="Sign in to Sparkboard" hidden>
           Sign in
@@ -638,15 +661,6 @@
       <span id="board-type">Brainstorm</span>
     </div>
     <nav id="tools" aria-label="Whiteboard tools"></nav>
-    <nav id="mobile-more-menu" aria-label="More board actions" hidden>
-      <button type="button" data-more-action="search-board">⌕ Find</button>
-      <button type="button" data-more-action="scenes">▤ Scenes</button>
-      <button type="button" data-more-action="templates">▦ Templates</button>
-      <button type="button" data-more-action="export">↥ Export</button>
-      <a href="/sai/" class="sai-mobile-link" aria-label="Open Benchline project planner"
-        >▦ Benchline ↗</a
-      >
-    </nav>
     <nav id="mobile-selection-actions" aria-label="Selected object actions" hidden></nav>
     <aside id="inspector" hidden aria-label="Format" tabindex="-1">
       <div class="panel-heading format-heading">

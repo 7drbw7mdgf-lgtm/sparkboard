@@ -9,6 +9,7 @@ import { centerPoint } from './viewport.js';
 import { setDiagramView } from './mindmap.js';
 import { mobileWorkspaceMenus } from './mobile-menus.js';
 import { svgIcon } from './icons.js';
+import { plannerWorkspaceHref } from './task-bridge.js';
 
 const mobileStyle = `
 #mobile-workspace-dock,#mobile-workspace-mode,#mobile-tool-sheet,#mobile-tool-active,#mobile-benchline{display:none}
@@ -94,8 +95,11 @@ function closeSheet() {
   closeFan();
 }
 function rowButton(item) {
-  if (item.action === 'link')
-    return `<a class="mw-row" href="${item.value}" aria-label="${item.label}">${item.label}</a>`;
+  if (item.action === 'link') {
+    const benchline = item.value === '/sai/';
+    const href = benchline ? plannerWorkspaceHref(state.board?.id) : item.value;
+    return `<a class="mw-row" href="${href}" ${benchline ? 'data-benchline-link' : ''} aria-label="${item.label}">${item.label}</a>`;
+  }
   return `<button type="button" class="mw-row" data-mw-item="${item.action}" data-mw-value="${item.value}">${item.label}</button>`;
 }
 function sheetContents(section) {
@@ -320,6 +324,7 @@ export function setupMobileWorkspace() {
   const benchline = document.createElement('a');
   benchline.id = 'mobile-benchline';
   benchline.href = '/sai/';
+  benchline.setAttribute('data-benchline-link', '');
   benchline.textContent = 'Benchline';
   benchline.setAttribute('aria-label', 'Open Benchline project planner');
   document.body.append(header, dock, sheet, status, benchline);

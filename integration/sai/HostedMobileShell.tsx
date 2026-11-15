@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react';
 import { View } from './types';
 import { hostedThemeCss } from './HostedTheme';
 import HostedIcon from './HostedIcon';
+import { sparkboardWorkspaceHref } from './HostedPersistence';
 
 /** Same compact rule as the Sparkboard phone editor. */
 const COMPACT_QUERY = '(max-width: 650px), (max-height: 500px) and (pointer: coarse)';
-
-const WORKSPACE_HREF = '/?workspace=1';
 
 /**
  * Sparkboard's board accent is #4262ff on #fafaf8. Benchline had been mixing that blue
@@ -28,8 +27,6 @@ html:not(.dark) input[type=checkbox],html:not(.dark) input[type=radio],html:not(
 .benchline-top-actions button{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:0 9px;border:1px solid #e6e6e2;background:#fff;border-radius:8px;color:#3c4656;font:700 19px/1 'DM Sans',sans-serif}
 .benchline-top-actions button:hover:not(:disabled){background:#f0efeb}
 .benchline-top-actions button:disabled{opacity:.35;cursor:not-allowed}
-.benchline-top-actions .benchline-top-new{font:700 12px/1 'DM Sans',sans-serif;background:#4262ff!important;color:white!important;border-color:#4262ff}
-.benchline-top-actions .benchline-top-new:hover{background:#2f4fe0!important}
 /* Task list: immediate, reversible row actions accessible to mouse, touch and keyboard. */
 .benchline-task-actions-cell{width:115px;min-width:115px;white-space:nowrap}
 .benchline-task-row-actions{display:flex;align-items:center;gap:5px;justify-content:flex-end}
@@ -521,7 +518,8 @@ export default function HostedMobileShell({
     const link = document.getElementById('benchline-sparkboard');
     const header = document.querySelector('header.benchline-app-header');
     if (!link) return;
-    link.setAttribute('href', WORKSPACE_HREF);
+    const origin = new URLSearchParams(location.search);
+    link.setAttribute('href', sparkboardWorkspaceHref(origin.get('board'), origin.get('node')));
     if (header && link.parentElement !== header) header.prepend(link);
   }, [compact]);
 
