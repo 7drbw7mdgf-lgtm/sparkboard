@@ -40,7 +40,7 @@
           </nav>
           <div class="landing-nav-actions">
             <a class="landing-nav-benchline" href="/sai/">Benchline</a>
-            <a class="landing-nav-cta" href="#start-auth">Get started</a>
+            <a class="landing-nav-cta" href="#start-auth">Sign in</a>
             <details class="landing-menu">
               <summary>Menu</summary>
               <nav class="landing-menu-panel" aria-label="Sections">
@@ -503,45 +503,53 @@
           </section>
           <section id="start-auth" class="start-auth landing-auth" aria-labelledby="start-title">
             <div class="start-auth-inner">
-              <span class="start-mark" aria-hidden="true">✳</span>
-              <p class="start-kicker">YOUR SPACE STARTS HERE</p>
-              <h2 id="start-title" tabindex="-1">Ready to make something?</h2>
-              <p class="start-subtitle">
-                Sign in to your account or jump straight into a local board. No lengthy setup
-                required.
-              </p>
-              <button id="start-guest" class="start-guest" type="button" disabled>
-                Continue without an account
-              </button>
-              <div class="start-divider" hidden><span>OR</span></div>
+              <h2 id="start-title" tabindex="-1">Sign in to Sparkboard</h2>
               <form id="start-email-form" class="start-email-form" hidden>
-                <label for="start-email">Email address</label>
-                <input
-                  id="start-email"
-                  name="email"
-                  type="email"
-                  autocomplete="email"
-                  inputmode="email"
-                  placeholder="you@example.com"
-                  maxlength="254"
-                  required
-                />
-                <button id="start-email-submit" class="start-submit" type="submit">
-                  Continue with email
-                </button>
+                <div id="start-email-entry" class="start-email-step">
+                  <p id="start-email-help" class="start-subtitle">
+                    Enter your email and we’ll send you a one-time sign-in link.
+                  </p>
+                  <label for="start-email">Email address</label>
+                  <input
+                    id="start-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    inputmode="email"
+                    aria-describedby="start-email-help"
+                    maxlength="254"
+                    required
+                  />
+                  <button id="start-email-submit" class="start-submit" type="submit">
+                    Send sign-in link
+                  </button>
+                </div>
+                <div id="start-email-inbox" class="start-email-step" hidden>
+                  <h3 id="start-inbox-title" tabindex="-1">Check your inbox</h3>
+                  <p>
+                    We sent a link to <strong id="start-sent-to"></strong>. Open it in this browser.
+                    If it hasn’t arrived, check your spam folder.
+                  </p>
+                  <div class="start-email-actions">
+                    <button id="start-change-email" type="button">Change email</button>
+                    <button id="start-resend" type="submit">Resend link</button>
+                  </div>
+                </div>
               </form>
               <div id="start-providers" class="start-providers" hidden></div>
               <p id="start-unavailable" class="start-unavailable" hidden>
-                Account sign-in is not configured yet. You can still use your local boards.
+                Sign-in is currently unavailable.
               </p>
               <p id="start-feedback" class="start-feedback" role="status" aria-live="polite">
                 Preparing your workspace…
               </p>
+              <div class="start-divider" hidden><span>or</span></div>
+              <button id="start-guest" class="start-guest" type="button" disabled>
+                Continue without an account
+              </button>
               <p class="start-privacy">
-                Guest boards are saved in this browser. Account sync is optional and must be enabled
-                after signing in. Local copies remain on this device and are accessible to others
-                using this browser profile after sign-out. Sparkboard is a personal visual
-                workspace, not live multiuser collaboration.
+                Boards are saved in this browser and remain here after sign-out. Account sync is
+                optional and can be enabled after signing in.
               </p>
             </div>
           </section>

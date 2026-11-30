@@ -27,9 +27,17 @@ export function setupStartupScreen() {
   const screen = $('#start-screen');
   const workspaceOpening = $('#workspace-opening');
   const workspaceEntry = document.documentElement.classList.contains('opening-workspace');
+  const title = $('#start-title');
+  const authSection = $('#start-auth');
   const form = $('#start-email-form');
+  const emailEntry = $('#start-email-entry');
   const email = $('#start-email');
   const submit = $('#start-email-submit');
+  const inbox = $('#start-email-inbox');
+  const inboxTitle = $('#start-inbox-title');
+  const sentTo = $('#start-sent-to');
+  const changeEmail = $('#start-change-email');
+  const resend = $('#start-resend');
   const guest = $('#start-guest');
   const providers = $('#start-providers');
   const unavailable = $('#start-unavailable');
@@ -55,7 +63,28 @@ export function setupStartupScreen() {
     pending = busy;
     submit.disabled = busy;
     email.disabled = busy;
+    changeEmail.disabled = busy;
+    resend.disabled = busy;
+    submit.textContent = busy && inbox.hidden ? 'Sending…' : 'Send sign-in link';
+    resend.textContent = busy && !inbox.hidden ? 'Sending…' : 'Resend link';
     for (const button of providers.querySelectorAll('button')) button.disabled = busy;
+  }
+
+  function scrollToSection(target) {
+    const page = screen.querySelector('.landing-page');
+    const scroller = page && getComputedStyle(page).overflowY === 'auto' ? page : screen;
+    const headerHeight = screen.querySelector('.landing-nav')?.getBoundingClientRect().height || 0;
+    const top =
+      target.getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top +
+      scroller.scrollTop -
+      headerHeight -
+      8;
+    scroller.scrollTo({
+      top: Math.max(0, top),
+      behavior: target === authSection ? 'instant' : 'smooth',
+    });
+    if (target === authSection) title.focus({ preventScroll: true });
   }
 
   function dismiss({ remember = false } = {}) {
@@ -66,14 +95,15 @@ export function setupStartupScreen() {
     setBackgroundInert(false);
   }
 
-  function open() {
+  function open({ focusAuth = false } = {}) {
     if (!ready) return;
     screen.hidden = false;
     screen.setAttribute('aria-busy', 'false');
     setBackgroundInert(true);
     screen.scrollTop = 0;
     screen.querySelector('.landing-page')?.scrollTo?.(0, 0);
-    screen.querySelector('#landing-headline')?.focus({ preventScroll: true });
+    if (focusAuth) scrollToSection(authSection);
+    else screen.querySelector('#landing-headline')?.focus({ preventScroll: true });
   }
 
   // A real modal barrier: keyboard navigation cannot reach an unseen canvas.
@@ -105,22 +135,21 @@ export function setupStartupScreen() {
     const target = document.getElementById(link.getAttribute('href').slice(1));
     if (!target) return;
     event.preventDefault();
-    const page = screen.querySelector('.landing-page');
-    const scroller = page && getComputedStyle(page).overflowY === 'auto' ? page : screen;
-    const header = screen.querySelector('.landing-nav')?.getBoundingClientRect().height || 0;
-    const top =
-      target.getBoundingClientRect().top -
-      scroller.getBoundingClientRect().top +
-      scroller.scrollTop -
-      header -
-      8;
-    scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     if (menu?.contains(link)) menu.open = false;
+    scrollToSection(target);
   });
   screen.addEventListener('pointerdown', (event) => {
     if (!menu?.open || menu.contains(event.target)) return;
     menu.open = false;
   });
+
+  changeEmail.onclick = () => {
+    inbox.hidden = true;
+    emailEntry.hidden = false;
+    message('');
+    email.focus();
+    email.select();
+  };
 
   form.onsubmit = async (event) => {
     event.preventDefault();
@@ -128,11 +157,19 @@ export function setupStartupScreen() {
     if (!email.reportValidity()) return;
     toggleBusy(true);
     message('');
+    const address = email.value.trim();
+    const resending = !inbox.hidden;
     try {
-      await signInEmail(email.value.trim());
-      message('Check your inbox for a sign-in link. Return to Sparkboard using that link.');
-    } catch {
-      message('Could not send the sign-in link. Check your email or try again.', true);
+      await signInEmail(address);
+      sentTo.textContent = address;
+      inbox.hidden = false;
+      emailEntry.hidden = true;
+      if (!screen.hidden) {
+        inboxTitle.focus();
+        if (resending) message('A fresh sign-in link is on its way.');
+      }
+    } catch (error) {
+      message(error.message, true);
     } finally {
       toggleBusy(false);
     }
@@ -194,8 +231,10 @@ export function setupStartupScreen() {
       guest.disabled = false;
       screen.setAttribute('aria-busy', 'false');
       message(error);
-      if (workspaceEntry || !shouldShowStartup(Boolean(user), rememberedGuest())) dismiss();
-      else open();
+      const focusAuth = Boolean(error) || location.hash === '#start-auth';
+      if (workspaceEntry || !shouldShowStartup(Boolean(user), rememberedGuest() && !focusAuth))
+        dismiss();
+      else open({ focusAuth });
     },
   };
 }

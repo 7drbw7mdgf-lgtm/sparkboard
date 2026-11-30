@@ -53,7 +53,7 @@ export async function setupAuth(startup) {
 
   const showAccount = () => {
     if (!user) {
-      startup.open();
+      startup.open({ focusAuth: true });
       return;
     }
     const syncActive = cloud?.enabled;
@@ -156,18 +156,33 @@ export async function setupAuth(startup) {
     });
 
     const callback = new URL(location.href);
+    const fragmentParams = new URLSearchParams(callback.hash.slice(1));
     const code = callback.searchParams.get('code');
-    const denied = callback.searchParams.has('error');
+    const hasFailure = (params) => params.has('error') || params.has('error_code');
+    const fragmentFailure = hasFailure(fragmentParams);
+    const failure = hasFailure(callback.searchParams)
+      ? callback.searchParams
+      : fragmentFailure
+        ? fragmentParams
+        : null;
     let callbackError = '';
-    if (code || denied) {
-      for (const key of ['code', 'error', 'error_code', 'error_description'])
-        callback.searchParams.delete(key);
+    if (code || failure) {
+      const failureCode = failure?.get('error_code');
+      callback.searchParams.delete('code');
+      for (const params of [callback.searchParams, fragmentParams]) {
+        for (const key of ['error', 'error_code', 'error_description']) params.delete(key);
+      }
+      if (fragmentFailure) callback.hash = fragmentParams.toString();
       history.replaceState(history.state, '', callback.pathname + callback.search + callback.hash);
-      if (denied) {
-        callbackError = 'Sign-in was cancelled. You can try again or continue as a guest.';
+      if (failure) {
+        callbackError =
+          failureCode === 'otp_expired'
+            ? 'This sign-in link has expired or has already been used. Request a fresh link.'
+            : 'Sign-in could not be completed. You can try again.';
       } else {
         const { error } = await client.auth.exchangeCodeForSession(code);
-        if (error) callbackError = 'This sign-in link could not be completed. Request a new one.';
+        if (error)
+          callbackError = 'Request a fresh sign-in link, then open it in this same browser.';
         else toast('Signed in to Sparkboard.');
       }
     }
@@ -179,9 +194,13 @@ export async function setupAuth(startup) {
 
     const redirect = new URL(location.pathname, location.origin).href;
     const saveBeforeLogin = async () => {
-      if (!window.isSecureContext) throw Error('Sign-in requires HTTPS.');
-      await save();
-      await flushSaves();
+      if (!window.isSecureContext) throw Error('Open Sparkboard over HTTPS to sign in.');
+      try {
+        await save();
+        await flushSaves();
+      } catch {
+        throw Error('Your board changes couldn’t be saved. Try again before signing in.');
+      }
     };
 
     startup.ready({
@@ -191,11 +210,14 @@ export async function setupAuth(startup) {
       error: callbackError,
       onEmail: async (email) => {
         await saveBeforeLogin();
-        const { error } = await client.auth.signInWithOtp({
-          email,
-          options: { emailRedirectTo: redirect },
-        });
-        if (error) throw error;
+        const { error } = await client.auth
+          .signInWithOtp({ email, options: { emailRedirectTo: redirect } })
+          .catch(() => ({ error: { status: 0 } }));
+        if (!error) return;
+        if (error.status === 429) throw Error('Too many requests. Wait a minute and try again.');
+        if (error.code === 'email_address_not_authorized')
+          throw Error('This email address is not eligible for sign-in yet.');
+        throw Error('We couldn’t send a link. Try again in a moment.');
       },
       onProvider: async (provider) => {
         await saveBeforeLogin();
