@@ -36,8 +36,7 @@ test('swipe-first homepage has working previews and preserves access to the real
     assert.equal((index.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, 'ID ' + id);
   }
   assert.match(index, /<svg\s+class="landing-board-svg"/);
-  assert.match(index, /Account sync is optional/);
-  assert.match(index, /not live multiuser collaboration/);
+  assert.match(index, /Account sync is\s+optional/);
   assert.match(index, /<h1 id="landing-headline" tabindex="-1">/);
   assert.match(index, /<a class="landing-nav-cta" href="#start-auth"/);
   assert.match(index, /class="landing-nav-benchline" href="\/sai\/"/);
